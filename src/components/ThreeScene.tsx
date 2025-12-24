@@ -1,24 +1,28 @@
 import { useEffect, useRef } from 'react';
-import { CubeScene } from '../three/CubeScene';
+import { CubeScene, SceneConfig } from '../three/CubeScene';
 
-export const ThreeScene = () => {
+interface ThreeSceneProps {
+  config?: Partial<SceneConfig>;
+}
+
+export const ThreeScene = ({ config }: ThreeSceneProps) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const sceneRef = useRef<CubeScene | null>(null);
 
   useEffect(() => {
     if (!canvasRef.current) return;
 
-    // Initialize the Three.js scene
-    sceneRef.current = new CubeScene(canvasRef.current);
+    // Initialize the Three.js scene with configuration
+    sceneRef.current = new CubeScene(canvasRef.current, config);
 
-    // Cleanup on unmount
+    // Cleanup on unmount or when config changes
     return () => {
       if (sceneRef.current) {
         sceneRef.current.dispose();
         sceneRef.current = null;
       }
     };
-  }, []);
+  }, [config]);
 
   return (
     <canvas
